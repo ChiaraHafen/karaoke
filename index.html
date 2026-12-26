@@ -295,7 +295,7 @@ const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+'
 const REDIR=location.origin+location.pathname;
 const SCOPES='user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative streaming user-read-email user-read-private';
 
-const DEMO_TRACK={id:'demo',uri:'',name:'Sing mit mir (Demo)',artists:['Karaoke-Maschine'],img:'',small:'',duration_ms:62000};
+const DEMO_TRACK={id:'demo',uri:'',name:'Sing mit mir (Demo)',artists:['Happy New Ear'],img:'',small:'',duration_ms:62000};
 const DEMO_LRC=`[00:04.00]Die Stadt wird leise, nur das Radio summt
 [00:08.50]ich zähl die Lichter, bis der Bass verstummt
 [00:13.00]wir stehen auf dem Dach mit kalten Händen
@@ -371,7 +371,7 @@ function logout(){S.tok=null;store.del('tok');try{S.player?.disconnect()}catch{}
 function loadSDK(){
   if(S.player||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent))return;
   window.onSpotifyWebPlaybackSDKReady=()=>{
-    const p=new Spotify.Player({name:'Karaoke-Maschine (dieser Browser)',getOAuthToken:cb=>access().then(cb).catch(()=>{}),volume:.85});
+    const p=new Spotify.Player({name:'Happy New Ear (dieser Browser)',getOAuthToken:cb=>access().then(cb).catch(()=>{}),volume:.85});
     p.addListener('ready',({device_id})=>{S.sdkId=device_id;refreshDevices()});
     p.addListener('not_ready',()=>{S.sdkId=null});
     p.addListener('account_error',()=>toast('Wiedergabe im Browser braucht Spotify Premium.'));
@@ -488,7 +488,7 @@ async function playEntry(entry){
   try{S.player?.activateElement?.()}catch{}
   try{
     await api('/me/player/play'+(S.device?'?device_id='+encodeURIComponent(S.device):''),{method:'PUT',body:JSON.stringify({uris:[entry.track.uri]})});
-    S.prog={ms:0,at:performance.now(),playing:true,dur:entry.track.duration_ms,id:entry.track.id};
+    entry.pending=true;S.prog={ms:0,at:performance.now(),playing:true,dur:entry.track.duration_ms,id:entry.track.id,mine:true};
     loadLyrics(entry.track);setTimeout(poll,1500);
   }catch(e){
     toast(e.status===404?'Kein aktives Gerät. Öffne Spotify auf einem Gerät, wähle es oben aus und versuche es erneut.':e.status===403?'Wiedergabe abgelehnt – dafür ist Spotify Premium nötig.':e.message);
@@ -664,30 +664,34 @@ function playNext(){
 /* ---------- Abspielposition ---------- */
 const est=()=>{const p=S.prog;const ms=p.playing?p.ms+(performance.now()-p.at):p.ms;return Math.min(Math.max(0,ms),p.dur||ms)};
 let pollT;
+const sameSong=(it,e)=>!!(it&&e)&&(it.id===e.track.id||it.id===e.playId||it.uri===e.track.uri||(norm(it.name)===norm(e.track.name)&&Math.abs((it.duration_ms||0)-(e.track.duration_ms||0))<8000));
 async function poll(){
   clearTimeout(pollT);
   if(S.demo||!S.tok)return;
   try{
     const j=await api('/me/player');
-    const it=j?.item||null,p=j?.progress_ms||0,curId=S.cur?.track.id;
-    if(curId){
-      // Kurz vor Schluss? Auch die lokal hochgerechnete Position zählt, falls eine Abfrage ausfiel.
-      if(S.prog.id===curId&&est()>S.prog.dur-10000)S.nearEnd=true;
-      if(it&&it.id===curId&&p>it.duration_ms-10000)S.nearEnd=true;
-      const ended=S.nearEnd&&(!it||!j.is_playing||it.id!==curId||p<S.lastProg-5000);
-      S.lastProg=it&&it.id===curId?p:0;
+    const it=j?.item||null,p=j?.progress_ms||0,cur=S.cur;
+    let mine=false;
+    if(cur){
+      // Spotify spielt manchmal eine andere Fassung (andere ID) – die erste Rückmeldung nach dem Start merken
+      if(cur.pending&&it&&p<20000){cur.playId=it.id;cur.pending=false}
+      mine=sameSong(it,cur);
+      if(S.prog.mine&&est()>S.prog.dur-10000)S.nearEnd=true;
+      if(mine&&p>it.duration_ms-10000)S.nearEnd=true;
+      const ended=S.nearEnd&&(!it||!j.is_playing||!mine||p<S.lastProg-5000);
+      S.lastProg=mine?p:0;
       if(ended){
         S.nearEnd=false;S.lastProg=0;S.endPoll=false;
-        if(it&&it.id!==curId&&j.is_playing)pausePlayback();
-        else S.prog={...S.prog,ms:S.prog.dur,at:performance.now(),playing:false};
+        if(it&&!mine&&j.is_playing)pausePlayback();
+        else S.prog={...S.prog,ms:S.prog.dur,at:performance.now(),playing:false,mine:false};
         songEnded();updatePP();
         pollT=setTimeout(poll,2500);return;
       }
     }
     if(it){
-      S.prog={ms:p,at:performance.now()-120,playing:j.is_playing,dur:it.duration_ms,id:it.id};
+      S.prog={ms:p,at:performance.now()-120,playing:j.is_playing,dur:it.duration_ms,id:it.id,mine};
       if(j.device?.id&&j.device.id!==S.device){S.device=j.device.id;refreshDevices()}
-      if(S.lyrFor!==it.id)loadLyrics(slim(it));
+      if(S.lyrFor!==it.id&&!(mine&&S.lyrFor===cur.track.id))loadLyrics(slim(it));
     }else S.prog={...S.prog,ms:est(),at:performance.now(),playing:false};
     S.endPoll=false;updatePP();
   }catch(e){if(e.message!=='Nicht verbunden')console.warn(e)}
@@ -814,7 +818,7 @@ function frame(){
   }
   const d=S.prog.dur||0;
   // Song rechnerisch vorbei: sofort bei Spotify nachfragen statt auf die nächste Abfrage zu warten
-  if(!S.demo&&S.cur&&S.prog.playing&&S.prog.id===S.cur.track.id&&!S.endPoll&&S.prog.ms+(performance.now()-S.prog.at)>d+800){S.endPoll=true;S.nearEnd=true;poll()}
+  if(!S.demo&&S.cur&&S.prog.playing&&S.prog.mine&&!S.endPoll&&S.prog.ms+(performance.now()-S.prog.at)>d+800){S.endPoll=true;S.nearEnd=true;poll()}
   $('bar').style.width=(d?Math.min(100,ms/d*100):0)+'%';
   $('tcur').textContent=fmt(ms);
   const L=S.lyr?.synced;if(!L||!L.length)return;
