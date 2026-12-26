@@ -53,8 +53,8 @@ main{display:grid;gap:16px;padding:0 16px 24px;max-width:1400px;margin:0 auto}
 .ln.next{font-size:clamp(18px,3vw,34px);color:var(--dim)}
 .ln.next2{font-size:clamp(16px,2.4vw,26px);color:#5f534c}
 .ln.cur{font-size:clamp(30px,5.6vw,64px);color:var(--ink);max-width:18ch}
-.ln.cur span.on{color:var(--hi)}
-.ln.cur span.w{background:linear-gradient(90deg,var(--hi) var(--p,0%),var(--ink) var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ln.cur span.on{color:var(--c,var(--hi))}
+.ln.cur span.w{background:linear-gradient(90deg,var(--c,var(--hi)) var(--p,0%),var(--ink) var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent}
 #stage:fullscreen .ln.cur{font-size:clamp(40px,6.5vw,110px)}
 #stage:fullscreen .ln.next{font-size:clamp(24px,3.4vw,56px)}
 .intro .t{font-size:clamp(28px,5vw,58px);color:var(--ink)}
@@ -62,12 +62,19 @@ main{display:grid;gap:16px;padding:0 16px 24px;max-width:1400px;margin:0 auto}
 .intro .s{font-family:Inter,sans-serif;font-size:clamp(16px,2vw,22px);margin-top:18px;color:var(--hi);font-weight:700}
 #count{display:flex;gap:14px;justify-content:center;height:22px;margin-bottom:6px}
 #count i{width:18px;height:18px;border-radius:50%;background:var(--acc)}
+#cast{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-weight:700;font-size:14px;min-height:20px}
+#cast span::before,.who::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:0}
+.who{font-family:Inter,sans-serif;font-weight:700;font-size:clamp(15px,2vw,26px);margin-bottom:-.1em}
+#stage:fullscreen .who{font-size:clamp(20px,2.4vw,40px)}
+.tag{font-family:Inter,sans-serif;font-weight:700;font-size:.62em;margin-right:.35em;vertical-align:.1em}
+.plain .ph{display:block;font-size:.8em;margin-top:.8em}
 .state{font-family:Inter,sans-serif;color:var(--dim);font-size:17px;max-width:40ch}
 .plain{font-family:Inter,sans-serif;font-weight:600;font-size:clamp(17px,2.2vw,24px);white-space:pre-wrap;text-align:center;max-height:52vh;overflow:auto;width:100%;color:var(--ink)}
 .note{font-family:Inter,sans-serif;font-size:13px;color:var(--dim)}
 </style>
 <main>
 <section id="stage" aria-label="Bühne">
+  <div id="cast"></div>
   <div id="lyr" aria-live="polite">
     <div class="state">Verbinde Spotify oder starte den Demo-Modus über „Einstellungen“.</div>
   </div>
@@ -85,7 +92,7 @@ main{display:grid;gap:16px;padding:0 16px 24px;max-width:1400px;margin:0 auto}
 #offv{min-width:72px;text-align:center;font-size:14px;color:var(--dim);align-self:center}
 </style>
 <style>
-#inter{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px;background:radial-gradient(ellipse 60% 55% at 50% 0%,rgba(255,207,58,.32),transparent 70%),radial-gradient(ellipse 60% 45% at 50% 105%,rgba(255,91,74,.22),transparent 70%),#0a0706;animation:fin .5s ease-out}
+#inter{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow:auto;text-align:center;gap:14px;padding:24px;background:radial-gradient(ellipse 60% 55% at 50% 0%,rgba(255,207,58,.32),transparent 70%),radial-gradient(ellipse 60% 45% at 50% 105%,rgba(255,91,74,.22),transparent 70%),#0a0706;animation:fin .5s ease-out}
 @keyframes fin{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 #iap{color:var(--acc);font-weight:700;font-size:clamp(16px,2.2vw,24px)}
 #inter .lab{color:var(--dim);font-weight:600;font-size:clamp(15px,1.8vw,20px)}
@@ -102,12 +109,32 @@ main{display:grid;gap:16px;padding:0 16px 24px;max-width:1400px;margin:0 auto}
 #iafter{color:var(--dim);font-size:14px}
 #stage:fullscreen #igo{min-height:72px;font-size:26px}
 </style>
+<style>
+#party{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(255,207,58,.16),transparent 70%),#070504;cursor:pointer}
+#pcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pmsg{position:relative;font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(36px,7.5vw,104px);line-height:1.05;color:var(--hi);max-width:14ch;text-shadow:0 4px 30px rgba(255,91,74,.45);animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+#pmsg.shake{animation:pop .7s cubic-bezier(.2,1.6,.4,1),wob 1.2s .7s ease-in-out infinite}
+@keyframes pop{from{transform:scale(.3) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg) scale(1.04)}75%{transform:rotate(3deg) scale(1.04)}}
+#pgif{position:relative;width:min(420px,80%);height:auto;max-height:40%;object-fit:contain;border-radius:16px;border:4px solid var(--hi);box-shadow:0 10px 50px rgba(0,0,0,.6);background:#1b1513;animation:pop .6s .15s both}
+#pskip{position:absolute;bottom:14px;left:0;right:0;font-size:13px;color:var(--dim)}
+#pvid{position:relative;width:min(480px,85%);max-height:45%;border-radius:16px;border:4px solid var(--hi);background:#000;box-shadow:0 10px 50px rgba(0,0,0,.6);animation:pop .6s .15s both}
+#stage:fullscreen #pgif,#stage:fullscreen #pvid{width:min(720px,70%)}
+</style>
+  <div id="party" hidden>
+    <canvas id="pcv"></canvas>
+    <div id="pmsg"></div>
+    <img id="pgif" alt="" hidden referrerpolicy="no-referrer">
+    <video id="pvid" hidden playsinline preload="auto"></video>
+    <div id="pskip">Tippen zum Überspringen</div>
+  </div>
+
   <div id="inter" hidden aria-live="assertive">
     <div id="iap"></div>
     <div class="lab" id="ilab">Als Nächstes am Mikro</div>
     <div id="iwho" class="disp"></div>
     <div class="song" id="isongbox"><div id="icov"></div><div><div id="isong"></div><div id="iart"></div></div></div>
-    <div class="acts"><button class="btn pri" id="igo">Los geht’s</button><button class="btn" id="istop">Countdown anhalten</button><button class="btn" id="iclose">Schließen</button></div>
+    <div class="acts"><button class="btn pri" id="igo">Los geht’s</button><button class="btn" id="ireroll">Neu auslosen</button><button class="btn" id="istop">Countdown anhalten</button><button class="btn" id="iclose">Schließen</button></div>
     <div id="icbar"><i id="icfill"></i></div>
     <div id="icd"></div>
     <div id="iafter"></div>
@@ -150,7 +177,13 @@ main{display:grid;gap:16px;padding:0 16px 24px;max-width:1400px;margin:0 auto}
 .row .b{display:flex;gap:4px}
 .row.on{background:#2c2216;outline:1px solid #5a4415}
 .empty{color:var(--dim);font-size:14px;padding:8px}
-.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.chip{display:inline-flex;align-items:center;gap:2px;background:#2a211d;border:1px solid var(--line);border-radius:999px;padding:2px 2px 2px 12px;font-weight:600;font-size:14px}
+.chip button{background:none;border:0;min-width:32px;min-height:32px;border-radius:50%;color:var(--dim);font-size:15px}
+.chip button:hover{background:#3a2e28;color:var(--ink)}
+.gstat{font-size:13px;color:var(--dim);margin:8px 0 0}
+.gstat button{background:none;border:0;color:var(--hi);text-decoration:underline;padding:0;font-size:13px}
 </style>
 <aside id="side">
   <div>
@@ -159,8 +192,15 @@ main{display:grid;gap:16px;padding:0 16px 24px;max-width:1400px;margin:0 auto}
     <p id="devhint" hidden>Kein Gerät gefunden. Öffne Spotify auf Handy, PC oder Lautsprecher, spiele kurz etwas ab und tippe auf „Aktualisieren“.</p>
   </div>
   <div>
-    <label class="lbl" for="singer">Wer singt als Nächstes?</label>
+    <div class="qhead"><label class="lbl" for="singer" style="margin:0">Wer singt als Nächstes?</label><label class="chk"><input type="checkbox" id="drawon"> Auslosen</label></div>
     <input type="text" id="singer" placeholder="Name eintragen" maxlength="40" autocomplete="off">
+    <div id="drawbox" hidden>
+      <div class="chips" id="guests"></div>
+      <form class="sform" id="gform"><input type="text" id="gname" placeholder="Wer ist da? (mehrere mit Komma)" autocomplete="off"><button class="btn sm">Hinzufügen</button></form>
+      <label class="lbl" for="gsize" style="margin-top:10px">Wie viele singen zusammen?</label>
+      <select id="gsize"><option value="mix">Zufällig: allein, zu zweit oder zu dritt</option><option value="23">Zufällig: zu zweit oder zu dritt</option><option value="1">Immer allein</option><option value="2">Immer zu zweit</option><option value="3">Immer zu dritt</option></select>
+      <p class="gstat" id="gstat"></p>
+    </div>
   </div>
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-tab="psearch">Suche</button>
@@ -208,6 +248,16 @@ main{display:grid;gap:16px;padding:0 16px 24px;max-width:1400px;margin:0 auto}
         <div style="margin-top:6px"><input type="text" id="cid" placeholder="32-stellige Client ID" autocomplete="off" spellcheck="false"></div></li>
     </ol>
     <p class="muted">Benötigt Spotify Premium. Weitere Mitsänger mit eigenem Konto (bis zu 5) trägst du im Dashboard unter „User Management“ ein.</p>
+    <h2 style="font-size:22px;margin-top:18px">Party nach jedem Song</h2>
+    <label class="chk"><input type="checkbox" id="pon"> Animationen zeigen (Feuerwerk, Konfetti, Applaus …)</label>
+    <label class="chk"><input type="checkbox" id="psnd"> Applaus-Geräusch abspielen</label>
+    <label class="chk"><input type="checkbox" id="pspeak"> Spruch laut vorlesen (Ansager-Stimme)</label>
+    <label class="lbl" for="pmode" style="margin-top:8px">Sprüche</label>
+    <select id="pmode"><option value="nett">Nett – nur Lob</option><option value="gemischt">Gemischt – Lob und Necken</option><option value="frech">Frech – Familien-Roast</option></select>
+    <label class="lbl" for="pgifs" style="margin-top:8px">Eigene GIFs und Clips mit Ton (ein Link pro Zeile)</label>
+    <textarea id="pgifs" rows="4" spellcheck="false" placeholder="https://giphy.com/gifs/…&#10;https://media.giphy.com/media/…/giphy.gif" style="width:100%;font:14px/1.4 Inter,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0e0a09;color:inherit"></textarea>
+    <p class="muted" style="margin:6px 0 0">GIPHY-Links funktionieren direkt, auch der normale Seitenlink. Bei anderen Seiten: Rechtsklick → „Bildadresse kopieren“. Clips mit Ton: direkter Link auf eine .mp4- oder .webm-Datei (Rechtsklick auf das Video → „Videoadresse kopieren“). Pro Song wird zufällig eines gezeigt.</p>
+    <div class="acts" style="margin-top:8px"><button class="btn sm" id="ptest">Party testen</button><span class="muted" id="pgcount" style="align-self:center"></span></div>
     <p id="setmsg"></p>
     <div class="acts">
       <button class="btn pri" id="login">Mit Spotify verbinden</button>
@@ -347,13 +397,92 @@ async function refreshDevices(){
 /* ---------- Tracks & Warteschlange ---------- */
 const slim=t=>({id:t.id,uri:t.uri,name:t.name,artists:(t.artists||[]).map(a=>typeof a==='string'?a:a.name),img:t.album?.images?.[0]?.url||t.img||'',small:(t.album?.images||[]).slice(-1)[0]?.url||t.small||'',duration_ms:t.duration_ms});
 const saveQueue=()=>{store.set('queue',S.queue);renderQueue()};
+/* ---------- Zufallsgenerator: wer singt ---------- */
+const PC=['#5ad1ff','#ff8fd8','#7dff8a'];
+const D={on:store.get('drawon',false),guests:store.get('guests',[]),size:store.get('gsize','mix'),hist:store.get('hist',{cnt:{},pair:{}})};
+const fmtNames=a=>!a||!a.length?'':a.length===1?a[0]:a.slice(0,-1).join(', ')+' & '+a[a.length-1];
+const pk=(a,b)=>[a,b].sort().join('|');
+function histAdd(c,d=1){
+  for(const x of c)D.hist.cnt[x]=Math.max(0,(D.hist.cnt[x]||0)+d);
+  for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){const k=pk(c[i],c[j]);D.hist.pair[k]=Math.max(0,(D.hist.pair[k]||0)+d)}
+  store.set('hist',D.hist);renderGuests();
+}
+function groupSize(){
+  const r=Math.random(),m=D.size;
+  const k=m==='1'?1:m==='2'?2:m==='3'?3:m==='23'?(r<.6?2:3):(r<.5?1:r<.85?2:3);
+  return Math.max(1,Math.min(k,D.guests.length));
+}
+function combos(arr,k){const out=[],c=[];const rec=s=>{if(c.length===k){out.push(c.slice());return}for(let i=s;i<arr.length&&out.length<4000;i++){c.push(arr[i]);rec(i+1);c.pop()}};rec(0);return out}
+function drawSingers(exclude){
+  const g=D.guests;if(!g.length)return[];
+  const k=groupSize(),prev=(S.queue.length?S.queue[S.queue.length-1].singers:S.cur?.singers)||[];
+  let best=null,bs=Infinity;
+  for(const c of combos(g,k)){
+    let sc=Math.random()*1.6;
+    for(const x of c)sc+=(D.hist.cnt[x]||0)*1.2+(prev.includes(x)?2.5:0);
+    for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++)sc+=(D.hist.pair[pk(c[i],c[j])]||0)*2;
+    if(exclude&&c.join('|')===exclude.slice().sort().join('|'))sc+=50;
+    if(sc<bs){bs=sc;best=c}
+  }
+  best=best.slice().sort(()=>Math.random()-.5);histAdd(best);return best;
+}
+function makeEntry(track){
+  if(D.on&&D.guests.length){const sg=drawSingers();return{track,singers:sg,singer:fmtNames(sg),seed:Math.floor(Math.random()*1e6),drawn:true}}
+  const n=$('singer').value.trim();return{track,singers:n?[n]:[],singer:n,seed:Math.floor(Math.random()*1e6)};
+}
+function reroll(i){
+  const e=S.queue[i];if(!e||!D.guests.length)return;
+  const old=e.singers||[];if(e.drawn)histAdd(old,-1);
+  const q=S.queue;S.queue=q.slice(0,i);const sg=drawSingers(old);S.queue=q;
+  Object.assign(e,{singers:sg,singer:fmtNames(sg),seed:Math.floor(Math.random()*1e6),drawn:true});saveQueue();
+}
+function renderGuests(){
+  $('guests').innerHTML=D.guests.map((g,i)=>`<span class="chip">${esc(g)}<button data-g="${i}" aria-label="${esc(g)} entfernen">✕</button></span>`).join('')||'<span class="gstat" style="margin:0">Noch niemand eingetragen.</span>';
+  const st=D.guests.map(g=>[g,D.hist.cnt[g]||0]).sort((a,b)=>b[1]-a[1]);
+  $('gstat').innerHTML=st.some(x=>x[1])?'Bisher dran: '+st.map(([g,n])=>esc(g)+' '+n+'×').join(' · ')+' · <button id="greset">zurücksetzen</button>':'';
+}
+function setDrawUI(){$('drawbox').hidden=!D.on;$('singer').hidden=D.on}
+
+/* Textaufteilung: Refrain (wiederholte Zeilen) singen alle, Strophen reihum in Abschnitten */
+const norm=t=>String(t||'').toLowerCase().replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ').trim();
+function assignParts(L,n,seed){
+  const cnt={};L.forEach(x=>{const k=norm(x.text);if(k)cnt[k]=(cnt[k]||0)+1});
+  const parts=new Array(L.length).fill(null);
+  let who=seed%n,inChunk=0,started=false,prevT=null;
+  L.forEach((x,i)=>{
+    const k=norm(x.text);
+    if(!k){inChunk=0;return}
+    const gap=x.t!=null&&prevT!=null&&x.t-prevT>7;if(x.t!=null)prevT=x.t;
+    if(cnt[k]>=2){parts[i]=-1;inChunk=0;return}
+    if(started&&(inChunk===0||gap||inChunk>=4)){who=(who+1)%n;inChunk=0}
+    parts[i]=who;inChunk++;started=true;
+  });
+  return parts;
+}
+const partCol=p=>p===-1?'var(--hi)':PC[p%PC.length];
+const partName=p=>p===-1?'Alle':(S.partNames[p]||'');
+function computeParts(){
+  S.parts=null;S.partNames=[];$('cast').innerHTML='';
+  const e=S.cur;if(!e||!S.lyr||e.track.id!==S.lyrFor||(e.singers||[]).length<2)return;
+  S.partNames=e.singers;
+  $('cast').innerHTML=e.singers.map((n,i)=>`<span style="color:${PC[i]}">${esc(n)}</span>`).join('')+'<span style="color:var(--hi)">Refrain: alle</span>';
+  const L=S.lyr.synced?.length?S.lyr.synced:String(S.lyr.plain||'').split(/\r?\n/).map(text=>({text,t:null}));
+  S.parts=assignParts(L,e.singers.length,e.seed||0);
+}
+function namesHTML(e){
+  const a=e?.singers||[];
+  if(a.length<2)return esc(e?.singer||'');
+  return a.map((n,i)=>`<span style="color:${PC[i]}">${esc(n)}</span>`).join(a.length>2?', ':' & ').replace(/, (?=[^,]*$)/,' & ');
+}
+
 function enqueue(track){
-  S.queue.push({track,singer:$('singer').value.trim()});saveQueue();
-  toast('„'+track.name+'“ ist in der Warteschlange'+(S.queue.length>1?' (Platz '+S.queue.length+')':'')+'.');
+  const en=makeEntry(track);S.queue.push(en);saveQueue();
+  toast('„'+track.name+'“ ist in der Warteschlange'+(S.queue.length>1?' (Platz '+S.queue.length+')':'')+(en.drawn?' – es singt: '+en.singer:'')+'.');
   if(!S.cur&&!S.prog.playing&&S.queue.length===1)$('nextb').classList.add('pri');
 }
 async function playEntry(entry){
-  hideInter();S.cur=entry;S.nearEnd=false;renderQueue();$('nextb').classList.remove('pri');
+  if(!$('party').hidden){P.done=null;endParty()}
+  hideInter();S.cur=entry;S.nearEnd=false;S.lastProg=0;S.endPoll=false;renderQueue();$('nextb').classList.remove('pri');
   keepAwake();
   if(S.demo){startDemo();return}
   try{S.player?.activateElement?.()}catch{}
@@ -373,15 +502,17 @@ function showInter(ended){
   $('iap').textContent=ended?.singer?'Applaus für '+ended.singer+'!':ended?'Applaus!':'';
   if(n){
     $('ilab').textContent='Als Nächstes am Mikro';
-    $('iwho').textContent=n.singer||'Wer traut sich?';
+    if(n.singer)$('iwho').innerHTML=namesHTML(n);else $('iwho').textContent='Wer traut sich?';
+    $('iwho').style.fontSize=(n.singer||'').length>16?'clamp(30px,5.6vw,80px)':(n.singers||[]).length>1?'clamp(36px,7vw,96px)':'';
+    $('ilab').textContent=(n.singers||[]).length>1?'Als Nächstes zusammen am Mikro':'Als Nächstes am Mikro';
     $('isong').textContent=n.track.name;$('iart').textContent=n.track.artists.join(', ');
     $('icov').style.backgroundImage=n.track.img?`url("${encodeURI(n.track.img)}")`:'none';
-    $('isongbox').hidden=false;$('igo').hidden=false;
+    $('isongbox').hidden=false;$('igo').hidden=false;$('ireroll').hidden=!(D.on&&D.guests.length);
     $('iafter').textContent=after?'Danach: '+(after.singer?after.singer+' mit ':'')+'„'+after.track.name+'“':'';
   }else{
     $('ilab').textContent='Die Warteschlange ist leer';
     $('iwho').textContent='Wer singt als Nächstes?';
-    $('isongbox').hidden=true;$('igo').hidden=true;
+    $('isongbox').hidden=true;$('igo').hidden=true;$('ireroll').hidden=true;$('iwho').style.fontSize='';
     $('iafter').textContent='Such dir rechts einen Song aus und tippe auf „+“.';
   }
   $('inter').hidden=false;
@@ -403,7 +534,122 @@ async function pausePlayback(){
   if(!S.tok)return;
   try{await api('/me/player/pause'+(S.device?'?device_id='+encodeURIComponent(S.device):''),{method:'PUT'});S.prog={...S.prog,ms:est(),at:performance.now(),playing:false};updatePP()}catch{}
 }
-function songEnded(){const e=S.cur;S.cur=null;renderQueue();showInter(e)}
+function songEnded(){const e=S.cur;S.cur=null;renderQueue();celebrate(e,()=>showInter(e))}
+
+/* ---------- Party-Animationen ---------- */
+const P={on:store.get('pon',true),snd:store.get('psnd',true),speak:store.get('pspeak',true),mode:store.get('pmode','gemischt'),gifs:store.get('pgifs',''),run:null,done:null,timer:null};
+const MSG_N=['Bravo, {n}!','Was für eine Stimme, {n}!','{n}, du Rockstar!','Standing Ovations für {n}!','Grammy-verdächtig, {n}!','Die Bühne gehört dir, {n}!','Zugabe für {n}!'];
+const MSG_0=['Bravo!','Zugabe! Zugabe!','Gänsehaut pur!','Was für ein Auftritt!','Grammy-verdächtig!','Standing Ovations!'];
+const TEASE_N=['{n}, die Nachbarn haben gerade die Polizei gerufen.','Danke, {n}! Wir hören jetzt alle einen leisen Pfeifton.','{n}, das war … mutig.','{n} hat jeden Ton getroffen. Nur nie den richtigen.','{n}, beim nächsten Mal vielleicht mit Text?','Der Rhythmus war da, {n}. Nur leider woanders.','{n}, die Gläser im Schrank sind alle noch heil. Respekt!','Das war so schief, {n}, das zählt schon als moderne Kunst.','{n}, Hauptsache, du hattest Spaß. Wir eher so mittel.','{n}, das Mikro hat um eine Pause gebeten.','Gänsehaut, {n}! Leider die schlechte Sorte.','{n}, ein Hund in der Nachbarschaft hat mitgeheult. Er war besser.','Wir haben mitgezählt, {n}: drei Töne waren richtig.','{n}, die Familie hat abgestimmt. Du darfst bleiben. Knapp.','Der Originalsänger hat angerufen, {n}. Er will seinen Song zurück.','{n}, Ohrenstöpsel gibt es übrigens im Bad.','{n}, Spotify hat gerade gefragt, ob alles okay ist.','{n}, das Lied hat sich gerade offiziell beschwert.','Respekt, {n}! So kreativ hat das noch niemand interpretiert.','{n}, das war eine Coverversion. Von einem anderen Lied.','{n}, die Rauchmelder haben kurz überlegt, ob sie anspringen.','Gut, dass wir die Fenster zuhaben, {n}.','{n}, im Takt warst du. In irgendeinem.','{n}, die Tonleiter hat Hausverbot beantragt.','Das Publikum ist begeistert, {n}. Dass es vorbei ist.','{n}, das Mikro braucht jetzt eine Therapie.','{n}, die Pflanzen im Wohnzimmer lassen die Blätter hängen.','{n}, du singst wie ein junger Gott. Ein sehr junger. Noch im Stimmbruch.','{n}, die Siri vom Handy hat gerade „Wie bitte?“ gesagt.','{n}, wir haben das aufgenommen. Für Erpressungszwecke.','Laut war es, {n}. Das muss man dir lassen.','{n}, das war so falsch, das war schon wieder richtig. Fast.','{n}, der Text stand da. Groß. In Farbe.','{n}, sogar der Hund hat sich die Ohren zugehalten.','{n}, unsere Ohren haben sich gerade selbst stummgeschaltet.','{n}, das war der erste Auftritt mit Rückwärtsgang.','{n}, die Tiefkühltruhe hat gerade lauter gebrummt. Aus Protest.','{n}, du hattest den Song im Griff. Er dich leider auch.','Applaus für {n}! Und für unsere Ohren, die das überlebt haben.','{n}, die Lautstärke war eine Eins. Der Rest eher Vier minus.','{n}, die Nachbarskinder spielen jetzt „Karaoke-Monster“.','{n}, ein Wunder: Das Glas auf dem Tisch ist nicht zersprungen.','{n}, wir buchen dich. Für die nächste Geisterbahn.','{n}, Fun Fact: Auch die Pausen waren schief.','{n}, das Lied wurde gerade in Spotify auf „Gefällt mir nicht“ gesetzt.','{n}, der Weihnachtsbaum hat zwei Kugeln verloren.','{n}, wir haben kurz überlegt, den Krankenwagen zu rufen.','{n}, du triffst die hohen Töne. Mit Anlauf und daneben.','{n}, nächstes Jahr wieder? Vielleicht mit Playback?','{n}, selbst die Werbung zwischen den Songs klingt besser.','{n}, das erzählen wir noch in zwanzig Jahren an Weihnachten.','{n}, die Familie hat entschieden: Du spülst heute ab.','{n}, das kommt ins Familienvideo. Für immer.','{n}, ab sofort bist du bei Familienfeiern fürs Abräumen zuständig. Nicht fürs Singen.','{n}, das war die Rache für alle Kinderlieder von früher, oder?','{n}, die Familien-WhatsApp-Gruppe wird das Video lieben.','{n}, wir lieben dich trotzdem. Wir müssen ja.','{n}, wir sind alle sehr stolz auf dich. Wir lügen sehr überzeugend.','{n}, diese Leistung kommt in die Familienchronik. Unter „Peinliches“.','{n}, nächstes Weihnachten bekommst du Gesangsunterricht geschenkt.'];
+const TEASE_0=['Applaus! Vor allem, weil es vorbei ist.','Das Mikro hat um eine Pause gebeten.','Der Originalsänger hat angerufen. Er will seinen Song zurück.','Ohrenstöpsel gibt es übrigens im Bad.','Das war … mutig.','Gänsehaut! Leider die schlechte Sorte.','Spotify hat gerade gefragt, ob alles okay ist.','Das Lied hat sich offiziell beschwert.','Die Rauchmelder haben kurz überlegt, ob sie anspringen.','Gut, dass die Fenster zu sind.','Das Mikro braucht jetzt eine Therapie.','Das war so falsch, das war schon wieder richtig. Fast.','Die Pflanzen lassen die Blätter hängen.','Applaus! Und für unsere Ohren, die das überlebt haben.','Nächstes Mal vielleicht mit Playback?','Der Weihnachtsbaum hat zwei Kugeln verloren.'];
+const GROUP_N=['Bravo, {n}!','Was für ein Team: {n}!','Standing Ovations für {n}!','{n} – die neue Lieblingsband!','Zugabe für {n}!','Gänsehaut pur, {n}!'];
+const GROUP_T=['{n}, ihr wart … mutig.','{n}: Zusammen falsch ist auch irgendwie harmonisch.','{n}, nächstes Mal sprecht ihr euch vorher ab, ja?','{n} haben jeden Ton getroffen. Nur nie denselben.','{n}, die Nachbarn fragen, wie viele Katzen hier wohnen.','{n}, das war kein Duett, das war ein Wettkampf.','{n}, die Familie hat abgestimmt: Ihr dürft bleiben. Knapp.','{n}, wer von euch hatte eigentlich die Melodie?','Das Mikro will nicht mehr geteilt werden, {n}.','{n}, ihr habt euch die Melodie fair geteilt: Jeder hatte keine.','{n}, das war mehrstimmig. Leider unabsichtlich.','{n}, ihr wart ganz nah beieinander. Nur nicht bei den Tönen.','Gemeinsam ist man stark, {n}. Gemeinsam schief aber auch.','{n}, wer hat eigentlich angefangen? Und wer hat aufgehört?','{n}, ihr seid die Band, die keiner gebucht hat.','{n}, das war ein Kanon. Nur dass keiner Bescheid wusste.','{n}, euer Timing war synchron. Mit verschiedenen Liedern.','{n}, Teamwork makes the dream work. Heute nicht.','{n}, die Familie überlegt, euch zu trennen. Musikalisch.','{n}, so viel Harmonie hatten wir seit dem letzten Familienstreit nicht.','{n}, ihr habt euch gegenseitig übertönt. Respekt, das hat keiner geschafft.','Die Nachbarn haben gezählt, {n}: Ihr wart zu fünft. Gefühlt.','{n}, nächstes Mal singt jeder in einem anderen Raum.','{n}, zusammen habt ihr fast einen richtigen Ton geschafft.','{n}, ihr seid offiziell die schrägste Band des Abends.','{n}, so klingt es also, wenn Familie zusammenhält. Schief.','{n}, die Geschwisterliebe hat das gerade nur knapp überlebt.','{n}, das kommt in die Familien-WhatsApp-Gruppe. Mit Ton.','{n}, ihr seid der Grund, warum diese Familie nie eine Band gegründet hat.','{n}, jetzt wissen wir, wer von euch die Gene fürs Singen nicht geerbt hat: alle.'];
+function spruch(n,pl){
+  const nice=pl?GROUP_N:n?MSG_N:MSG_0,mean=pl?GROUP_T:n?TEASE_N:TEASE_0;
+  const pool=P.mode==='nett'?nice:P.mode==='frech'?mean:(Math.random()<.55?mean:nice);
+  return pick(pool).split('{n}').join(n);
+}
+function speakLine(text){
+  try{
+    const ss=window.speechSynthesis;if(!ss||!P.speak)return;ss.cancel();
+    const u=new SpeechSynthesisUtterance(text.replace('…',','));u.lang='de-DE';u.rate=1;u.pitch=1.05;
+    const v=ss.getVoices().filter(v=>/^de/i.test(v.lang));if(v.length)u.voice=v.find(x=>/anna|petra|helena|katja|google/i.test(x.name))||v[0];
+    setTimeout(()=>ss.speak(u),700);
+  }catch{}
+}
+const COLS=['#ffcf3a','#ff5b4a','#ff8fd8','#5ad1ff','#7dff8a','#ffffff','#ffa63a'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function gifList(){
+  return P.gifs.split(/\s+/).map(u=>u.trim()).filter(u=>/^https:\/\//i.test(u)).map(u=>{
+    const g=u.match(/giphy\.com\/(?:gifs|stickers)\/(?:[^\/?#]*-)?([A-Za-z0-9]+)(?:[?#].*)?$/i);
+    return g?'https://media.giphy.com/media/'+g[1]+'/giphy.gif':u;
+  });
+}
+function unlockAudio(){try{S.ac=S.ac||new (window.AudioContext||window.webkitAudioContext)();S.ac.resume?.()}catch{}}
+function applause(dur){
+  try{
+    unlockAudio();const ac=S.ac;if(!ac)return;
+    const sr=ac.sampleRate,buf=ac.createBuffer(1,Math.floor(sr*0.06),sr),d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(sr*0.007));
+    const out=ac.createGain();out.gain.value=0.55;out.connect(ac.destination);
+    const t0=ac.currentTime+0.05,n=Math.floor(dur*110);
+    for(let k=0;k<n;k++){
+      const r=Math.pow(Math.random(),1.6),t=t0+r*dur;
+      const src=ac.createBufferSource();src.buffer=buf;src.playbackRate.value=rnd(.8,1.3);
+      const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=rnd(800,2600);f.Q.value=0.9;
+      const g=ac.createGain();g.gain.value=rnd(.15,.6)*(1-r*r);
+      src.connect(f);f.connect(g);g.connect(out);src.start(t);
+    }
+  }catch{}
+}
+function celebrate(ended,then){
+  if(!P.on){then();return}
+  const sg=ended?.singer||'';
+  const line=spruch(sg,(ended?.singers||[]).length>1);$('pmsg').textContent=line;
+  $('pmsg').style.fontSize=line.length>34?'clamp(28px,5vw,72px)':'';
+  const gifs=gifList(),img=$('pgif'),vid=$('pvid'),media=gifs.length?pick(gifs):'';
+  const isVid=/\.(mp4|webm|mov)([?#]|$)/i.test(media);
+  img.hidden=true;img.removeAttribute('src');vid.hidden=true;vid.pause();vid.removeAttribute('src');
+  let hold=gifs.length?7000:5500;
+  if(media&&!isVid){img.hidden=false;img.onerror=()=>img.hidden=true;img.src=media}
+  if(isVid){
+    vid.hidden=false;vid.muted=false;vid.src=media;vid.onerror=()=>vid.hidden=true;
+    vid.onloadedmetadata=()=>{clearTimeout(P.timer);P.timer=setTimeout(endParty,Math.min(Math.max(vid.duration||0,4),15)*1000+600)};
+    vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{})});
+  }
+  $('party').hidden=false;P.done=then;
+  const kind=pick(['feuerwerk','konfetti','applaus','jubel','disco']);
+  $('pmsg').className=kind==='jubel'||kind==='applaus'?'shake':'';
+  if(P.snd)applause(isVid?2:kind==='applaus'?4.2:3.2);
+  if(!isVid)speakLine(line);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)startFx(kind);
+  clearTimeout(P.timer);P.timer=setTimeout(endParty,isVid?16000:hold);
+}
+function endParty(){
+  clearTimeout(P.timer);if($('party').hidden)return;
+  $('party').hidden=true;cancelAnimationFrame(P.run);P.run=null;
+  try{$('pvid').pause();window.speechSynthesis?.cancel()}catch{}
+  const f=P.done;P.done=null;f?.();
+}
+function startFx(kind){
+  const cv=$('pcv'),dpr=Math.min(2,devicePixelRatio||1);
+  const W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const ps=[];let last=performance.now(),t=0,spawn=0;
+  const burst=(x,y,n,sp,col)=>{for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=rnd(.3,1)*sp;ps.push({k:'spark',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,dec:rnd(.5,.9),col:col||pick(COLS),s:rnd(1.5,3.2)})}};
+  const glyph=(ch,x,y,vx,vy,size,col)=>ps.push({k:'g',ch,x,y,vx,vy,life:1,dec:rnd(.18,.3),s:size,col,rot:rnd(-.4,.4),vr:rnd(-1.5,1.5)});
+  if(kind==='konfetti')for(let i=0;i<170;i++)ps.push({k:'conf',x:rnd(0,W),y:rnd(-H,0),vx:rnd(-30,30),vy:rnd(90,200),life:1,dec:0.12,col:pick(COLS),w:rnd(6,12),h:rnd(10,18),rot:rnd(0,6),vr:rnd(-6,6),ph:rnd(0,6)});
+  function step(now){
+    const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;spawn-=dt;
+    if(kind==='feuerwerk'&&spawn<=0&&t<4.2){spawn=rnd(.25,.5);const col=pick(COLS);ps.push({k:'rocket',x:rnd(W*.15,W*.85),y:H,vx:rnd(-40,40),vy:-rnd(H*.9,H*1.25),life:1,dec:0,col})}
+    if(kind==='applaus'&&spawn<=0&&t<4.5){spawn=.07;glyph(pick(['👏','👏','👏','🙌']),rnd(0,W),H+30,rnd(-20,20),-rnd(140,260),rnd(28,62))}
+    if(kind==='jubel'&&spawn<=0&&t<4.2){spawn=.45;const x=rnd(W*.2,W*.8),y=rnd(H*.25,H*.7);for(let i=0;i<14;i++){const a=i/14*Math.PI*2;glyph(pick(['★','♥','★','♪']),x,y,Math.cos(a)*rnd(120,260),Math.sin(a)*rnd(120,260),rnd(18,38),pick(COLS))}}
+    if(kind==='disco'&&spawn<=0&&t<4.5){spawn=.04;burst(rnd(0,W),rnd(0,H),1,20)}
+    c.clearRect(0,0,W,H);
+    if(kind==='disco'){
+      c.save();c.globalCompositeOperation='lighter';
+      [[0,'#ff5b4a'],[W,'#5ad1ff'],[W/2,'#ffcf3a']].forEach(([x,col],i)=>{
+        const a=Math.PI/2+Math.sin(t*1.6+i*2)*0.7;c.fillStyle=col+'33';c.beginPath();c.moveTo(x,-10);
+        c.lineTo(x+Math.cos(a-.16)*H*1.6,-10+Math.sin(a-.16)*H*1.6);c.lineTo(x+Math.cos(a+.16)*H*1.6,-10+Math.sin(a+.16)*H*1.6);c.closePath();c.fill()});
+      c.restore();
+    }
+    for(let i=ps.length-1;i>=0;i--){
+      const p=ps[i];
+      if(p.k==='rocket'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=H*1.1*dt;c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,2.5,0,7);c.fill();
+        if(p.vy>-H*.08){burst(p.x,p.y,70,rnd(180,320),Math.random()<.5?p.col:null);ps.splice(i,1)}continue}
+      p.life-=p.dec*dt;if(p.life<=0||p.y>H+80){ps.splice(i,1);continue}
+      c.globalAlpha=Math.max(0,Math.min(1,p.life*1.4));
+      if(p.k==='spark'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt;p.vx*=.985;p.vy*=.985;c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,p.s,0,7);c.fill()}
+      else if(p.k==='conf'){p.x+=(p.vx+Math.sin(t*3+p.ph)*40)*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.scale(1,Math.cos(t*5+p.ph));c.fillStyle=p.col;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()}
+      else{p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.ch!=='👏'&&p.ch!=='🙌'){p.vy+=120*dt}else p.x+=Math.sin(t*4+p.s)*30*dt;p.rot+=p.vr*dt;
+        c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.font=p.s+'px "Archivo Black",system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=p.col||'#fff';c.fillText(p.ch,0,0);c.restore()}
+    }
+    c.globalAlpha=1;
+    P.run=requestAnimationFrame(step);
+  }
+  cancelAnimationFrame(P.run);P.run=requestAnimationFrame(step);
+}
 function nextPressed(){
   if(S.queue.length){pausePlayback();songEnded()}
   else playNext();
@@ -423,24 +669,29 @@ async function poll(){
   if(S.demo||!S.tok)return;
   try{
     const j=await api('/me/player');
-    if(j&&j.item){
-      const it=j.item;
-      S.prog={ms:j.progress_ms||0,at:performance.now()-120,playing:j.is_playing,dur:it.duration_ms,id:it.id};
-      if(j.device?.id&&j.device.id!==S.device){S.device=j.device.id;refreshDevices()}
-      const curId=S.cur?.track.id;
-      if(curId){
-        if(it.id===curId&&j.progress_ms>it.duration_ms-6000)S.nearEnd=true;
-        if(S.nearEnd&&(it.id!==curId||(!j.is_playing&&j.progress_ms<3000))){
-          S.nearEnd=false;
-          if(it.id!==curId&&j.is_playing)pausePlayback();
-          songEnded();
-        }
+    const it=j?.item||null,p=j?.progress_ms||0,curId=S.cur?.track.id;
+    if(curId){
+      // Kurz vor Schluss? Auch die lokal hochgerechnete Position zählt, falls eine Abfrage ausfiel.
+      if(S.prog.id===curId&&est()>S.prog.dur-10000)S.nearEnd=true;
+      if(it&&it.id===curId&&p>it.duration_ms-10000)S.nearEnd=true;
+      const ended=S.nearEnd&&(!it||!j.is_playing||it.id!==curId||p<S.lastProg-5000);
+      S.lastProg=it&&it.id===curId?p:0;
+      if(ended){
+        S.nearEnd=false;S.lastProg=0;S.endPoll=false;
+        if(it&&it.id!==curId&&j.is_playing)pausePlayback();
+        else S.prog={...S.prog,ms:S.prog.dur,at:performance.now(),playing:false};
+        songEnded();updatePP();
+        pollT=setTimeout(poll,2500);return;
       }
+    }
+    if(it){
+      S.prog={ms:p,at:performance.now()-120,playing:j.is_playing,dur:it.duration_ms,id:it.id};
+      if(j.device?.id&&j.device.id!==S.device){S.device=j.device.id;refreshDevices()}
       if(S.lyrFor!==it.id)loadLyrics(slim(it));
-    }else S.prog.playing=false;
-    updatePP();
+    }else S.prog={...S.prog,ms:est(),at:performance.now(),playing:false};
+    S.endPoll=false;updatePP();
   }catch(e){if(e.message!=='Nicht verbunden')console.warn(e)}
-  pollT=setTimeout(poll,document.hidden?6000:2500);
+  pollT=setTimeout(poll,document.hidden?4000:2500);
 }
 async function togglePlay(){
   const ms=est();
@@ -467,7 +718,7 @@ async function keepAwake(){try{if(!S.wake||S.wake.released)S.wake=await navigato
 /* ---------- Demo ---------- */
 function startDemo(){
   S.prog={ms:0,at:performance.now(),playing:true,dur:DEMO_TRACK.duration_ms,id:'demo'};
-  S.lyrFor='demo';S.lyrTrack=DEMO_TRACK;S.lyr={synced:parseLRC(DEMO_LRC),plain:null};S.lineIdx=-2;
+  S.lyrFor='demo';S.lyrTrack=DEMO_TRACK;S.lyr={synced:parseLRC(DEMO_LRC),plain:null};S.lineIdx=-2;computeParts();
   showNow(DEMO_TRACK);updatePP();
 }
 function enterDemo(){
@@ -475,7 +726,7 @@ function enterDemo(){
   $('acct').textContent='Demo-Modus';
   $('dev').innerHTML='<option>Demo (ohne Ton)</option>';$('devhint').hidden=true;
   S.results=[DEMO_TRACK];renderList('results',S.results);
-  if(!S.cur)playEntry({track:DEMO_TRACK,singer:$('singer').value.trim()});
+  if(!S.cur)playEntry(makeEntry(DEMO_TRACK));
 }
 
 /* ---------- Songtexte (LRCLIB) ---------- */
@@ -501,7 +752,7 @@ function rank(list,{artist},dur){
   return list.filter(x=>x&&!seen.has(x.id)&&seen.add(x.id)).map(x=>({x,s:(x.instrumental?3000:0)+(x.syncedLyrics?0:1000)+Math.abs((x.duration||0)-dur)+(artist&&!String(x.artistName||'').toLowerCase().includes(artist.toLowerCase().slice(0,6))?25:0)})).sort((a,b)=>a.s-b.s).map(o=>o.x);
 }
 async function loadLyrics(t){
-  S.lyrFor=t.id;S.lyrTrack=t;S.lyr=null;S.cands=[];S.lineIdx=-2;
+  S.lyrFor=t.id;S.lyrTrack=t;S.lyr=null;S.cands=[];S.lineIdx=-2;S.parts=null;$('cast').innerHTML='';
   showNow(t);lyrState('Suche Songtext …');
   const qy=lyricQuery(t),dur=(t.duration_ms||0)/1000;let list=[];
   try{
@@ -516,8 +767,12 @@ async function loadLyrics(t){
 }
 function applyCand(c){
   S.lyr={synced:c.syncedLyrics?parseLRC(c.syncedLyrics):null,plain:c.plainLyrics||'',src:c};S.lineIdx=-2;
+  computeParts();
   if(!S.lyr.synced?.length){
-    $('lyr').innerHTML=c.instrumental?'<div class="state">Laut Textdienst ein Instrumental. Über „Text wählen“ kannst du eine andere Fassung suchen.</div>':`<div class="note">Nur ungetimter Text gefunden – er läuft nicht automatisch mit.</div><div class="plain">${esc(S.lyr.plain)}</div>`;
+    if(c.instrumental){$('lyr').innerHTML='<div class="state">Laut Textdienst ein Instrumental. Über „Text wählen“ kannst du eine andere Fassung suchen.</div>';return}
+    let body=esc(S.lyr.plain);
+    if(S.parts){let last=null;body=S.lyr.plain.split(/\r?\n/).map((x,i)=>{const p=S.parts[i];if(p==null)return esc(x);const h=p!==last?`<span class="ph" style="color:${partCol(p)}">${esc(p===-1?'Alle zusammen':partName(p))}</span>`:'';last=p;return h+`<span style="color:${partCol(p)}">${esc(x)}</span>`}).join('\n')}
+    $('lyr').innerHTML=`<div class="note">Nur ungetimter Text gefunden – er läuft nicht automatisch mit.</div><div class="plain">${body}</div>`;
   }
 }
 function lyrState(m){$('lyr').innerHTML=`<div class="state">${esc(m)}</div>`}
@@ -538,14 +793,16 @@ function showNow(t){
   $('tdur').textContent=fmt(t.duration_ms);showOff();
 }
 function drawLines(L,i){
-  const ln=(k,c)=>{const x=L[k];if(!x)return'';return`<div class="ln ${c}">${esc(x.text||'· · ·')}</div>`};
+  const P_=k=>S.parts?S.parts[k]:null;
+  const ln=(k,c)=>{const x=L[k];if(!x)return'';const p=P_(k);const tg=p!=null&&c!=='prev'?`<span class="tag" style="color:${partCol(p)}">${esc(partName(p))}</span>`:'';return`<div class="ln ${c}">${tg}${esc(x.text||'· · ·')}</div>`};
   if(i<0){
-    const t=S.lyrTrack||{name:'',artists:[]};const sg=S.cur&&S.cur.track.id===t.id&&S.cur.singer;
-    $('lyr').innerHTML=`<div id="count"></div><div class="intro"><div class="t">${esc(t.name)}</div><div class="a">${esc(t.artists.join(', '))}</div>${sg?`<div class="s">Am Mikro: ${esc(sg)}</div>`:''}</div>${ln(0,'next')}`;
+    const t=S.lyrTrack||{name:'',artists:[]};const on=S.cur&&S.cur.track.id===t.id&&S.cur.singer;
+    $('lyr').innerHTML=`<div id="count"></div><div class="intro"><div class="t">${esc(t.name)}</div><div class="a">${esc(t.artists.join(', '))}</div>${on?`<div class="s">Am Mikro: ${namesHTML(S.cur)}</div>`:''}</div>${ln(0,'next')}`;
     return;
   }
   const words=(L[i].text||'· · ·').split(/\s+/).map(w=>`<span>${esc(w)}</span>`).join(' ');
-  $('lyr').innerHTML=ln(i-1,'prev')+`<div class="ln cur">${words}</div>`+ln(i+1,'next')+ln(i+2,'next2');
+  const p=P_(i),who=p!=null?`<div class="who" style="color:${partCol(p)}">${esc(p===-1?'Alle zusammen':partName(p))}</div>`:'';
+  $('lyr').innerHTML=ln(i-1,'prev')+who+`<div class="ln cur"${p!=null?` style="--c:${partCol(p)}"`:''}>${words}</div>`+ln(i+1,'next')+ln(i+2,'next2');
 }
 let lastCount=-1;
 function frame(){
@@ -556,6 +813,8 @@ function frame(){
     if(S.cur)songEnded();
   }
   const d=S.prog.dur||0;
+  // Song rechnerisch vorbei: sofort bei Spotify nachfragen statt auf die nächste Abfrage zu warten
+  if(!S.demo&&S.cur&&S.prog.playing&&S.prog.id===S.cur.track.id&&!S.endPoll&&S.prog.ms+(performance.now()-S.prog.at)>d+800){S.endPoll=true;S.nearEnd=true;poll()}
   $('bar').style.width=(d?Math.min(100,ms/d*100):0)+'%';
   $('tcur').textContent=fmt(ms);
   const L=S.lyr?.synced;if(!L||!L.length)return;
@@ -586,13 +845,13 @@ function renderList(id,list,mode){
 function renderQueue(){
   $('qn').textContent=S.queue.length?'('+S.queue.length+')':'';
   const cur=S.cur?`<div class="row on"><div class="im">▶</div><div><div class="n">${esc(S.cur.track.name)}</div><div class="s">Jetzt${S.cur.singer?' · '+esc(S.cur.singer):''}</div></div><div></div></div>`:'';
-  const q=S.queue.map((e,i)=>`<div class="row"><div class="im">${i+1}</div><div><div class="n">${esc(e.track.name)}</div><div class="s">${esc(e.singer||'Ohne Namen')} · ${esc(e.track.artists.join(', '))}</div></div><div class="b"><button class="btn sm" data-q="up" data-i="${i}" aria-label="Nach oben" ${i?'':'disabled'}>↑</button><button class="btn sm" data-q="del" data-i="${i}" aria-label="Entfernen">✕</button><button class="btn sm pri" data-q="go" data-i="${i}">Start</button></div></div>`).join('');
+  const q=S.queue.map((e,i)=>`<div class="row"><div class="im">${i+1}</div><div><div class="n">${esc(e.track.name)}</div><div class="s">${esc(e.singer||'Ohne Namen')} · ${esc(e.track.artists.join(', '))}</div></div><div class="b">${e.drawn&&D.guests.length?`<button class="btn sm" data-q="redo" data-i="${i}" aria-label="Neu auslosen">Neu</button>`:''}<button class="btn sm" data-q="up" data-i="${i}" aria-label="Nach oben" ${i?'':'disabled'}>↑</button><button class="btn sm" data-q="del" data-i="${i}" aria-label="Entfernen">✕</button><button class="btn sm pri" data-q="go" data-i="${i}">Start</button></div></div>`).join('');
   $('queue').innerHTML=cur+(q||'<div class="empty">Die Warteschlange ist leer. Füge Songs über die Suche hinzu.</div>');
 }
 function listClick(e){
   const b=e.target.closest('button[data-a]');if(!b)return;
   const src=e.currentTarget.dataset.src==='pl'?S.plTracks:S.results;const t=src[+b.dataset.i];if(!t)return;
-  if(b.dataset.a==='add')enqueue(t);else playEntry({track:t,singer:$('singer').value.trim()});
+  if(b.dataset.a==='add')enqueue(t);else playEntry(makeEntry(t));
 }
 async function doSearch(e){
   e.preventDefault();const q=$('q').value.trim();if(!q)return;
@@ -666,6 +925,25 @@ $('pp').onclick=togglePlay;
 $('back').onclick=()=>seekTo(est()-10000);
 $('nextb').onclick=nextPressed;
 $('igo').onclick=()=>{hideInter();playNext()};
+$('ireroll').onclick=()=>{reroll(0);showInter()};
+$('drawon').checked=D.on;setDrawUI();renderGuests();
+$('drawon').onchange=e=>{D.on=e.target.checked;store.set('drawon',D.on);setDrawUI()};
+$('gsize').value=D.size;$('gsize').onchange=e=>{D.size=e.target.value;store.set('gsize',D.size)};
+$('gform').onsubmit=e=>{e.preventDefault();const add=$('gname').value.split(',').map(x=>x.trim().slice(0,30)).filter(x=>x&&!D.guests.includes(x));if(!add.length)return;D.guests.push(...add);store.set('guests',D.guests);$('gname').value='';renderGuests();renderQueue()};
+$('drawbox').onclick=e=>{
+  const g=e.target.closest('button[data-g]');if(g){D.guests.splice(+g.dataset.g,1);store.set('guests',D.guests);renderGuests();renderQueue();return}
+  if(e.target.id==='greset'){D.hist={cnt:{},pair:{}};store.set('hist',D.hist);renderGuests()}
+};
+$('party').onclick=endParty;
+$('pon').checked=P.on;$('pon').onchange=e=>{P.on=e.target.checked;store.set('pon',P.on)};
+$('pspeak').checked=P.speak;$('pspeak').onchange=e=>{P.speak=e.target.checked;store.set('pspeak',P.speak)};
+$('pmode').value=P.mode;$('pmode').onchange=e=>{P.mode=e.target.value;store.set('pmode',P.mode)};
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch{}
+$('psnd').checked=P.snd;$('psnd').onchange=e=>{P.snd=e.target.checked;store.set('psnd',P.snd)};
+const gc=()=>{const n=gifList().length;$('pgcount').textContent=n?n+(n>1?' Links':' Link')+' gespeichert':''};
+$('pgifs').value=P.gifs;gc();$('pgifs').oninput=e=>{P.gifs=e.target.value;store.set('pgifs',P.gifs);gc()};
+$('ptest').onclick=()=>{unlockAudio();closeSetup();const was=P.on;P.on=true;celebrate(D.on&&D.guests.length>1?{singers:D.guests.slice(0,2),singer:fmtNames(D.guests.slice(0,2))}:{singer:$('singer').value.trim()||'Chiara'},()=>{});P.on=was};
+document.addEventListener('pointerdown',unlockAudio,{once:true});
 $('istop').onclick=stopCountdown;
 $('iclose').onclick=hideInter;
 $('offm').onclick=()=>nudge(-0.25);
@@ -692,7 +970,8 @@ $('pls').onclick=e=>{
 };
 $('queue').onclick=e=>{
   const b=e.target.closest('button[data-q]');if(!b)return;const i=+b.dataset.i;
-  if(b.dataset.q==='del')S.queue.splice(i,1);
+  if(b.dataset.q==='redo'){reroll(i);return}
+  if(b.dataset.q==='del'){const [x]=S.queue.splice(i,1);if(x?.drawn)histAdd(x.singers,-1)}
   if(b.dataset.q==='up'&&i>0)[S.queue[i-1],S.queue[i]]=[S.queue[i],S.queue[i-1]];
   if(b.dataset.q==='go'){const [en]=S.queue.splice(i,1);saveQueue();playEntry(en);return}
   saveQueue();
@@ -707,7 +986,7 @@ $('lclose').onclick=()=>$('lpick').hidden=true;
 $('lsf').onsubmit=pickSearch;
 $('lcands').onclick=e=>{const b=e.target.closest('button[data-c]');if(!b)return;applyCand(S.cands[+b.dataset.c]);$('lpick').hidden=true};
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){$('setup').hidden=true;$('lpick').hidden=true;if(!$('inter').hidden)stopCountdown()}
+  if(e.key==='Escape'){if(!$('party').hidden)endParty();$('setup').hidden=true;$('lpick').hidden=true;if(!$('inter').hidden)stopCountdown()}
   if(e.code==='Space'&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement?.tagName||'')){e.preventDefault();togglePlay()}
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();if(S.prog.playing)keepAwake()}});
