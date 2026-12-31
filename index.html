@@ -134,7 +134,7 @@ main{display:grid;gap:16px;padding:0 16px 24px;max-width:1400px;margin:0 auto}
     <div class="lab" id="ilab">Als Nächstes am Mikro</div>
     <div id="iwho" class="disp"></div>
     <div class="song" id="isongbox"><div id="icov"></div><div><div id="isong"></div><div id="iart"></div></div></div>
-    <div class="acts"><button class="btn pri" id="igo">Los geht’s</button><button class="btn" id="ireroll">Neu auslosen</button><button class="btn" id="istop">Countdown anhalten</button><button class="btn" id="iclose">Schließen</button></div>
+    <div class="acts"><button class="btn pri" id="igo">Los geht’s</button><button class="btn pri" id="irand" hidden>Zufallssong!</button><button class="btn" id="ireroll">Neu auslosen</button><button class="btn" id="istop">Countdown anhalten</button><button class="btn" id="iclose">Schließen</button></div>
     <div id="icbar"><i id="icfill"></i></div>
     <div id="icd"></div>
     <div id="iafter"></div>
@@ -169,6 +169,8 @@ main{display:grid;gap:16px;padding:0 16px 24px;max-width:1400px;margin:0 auto}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--dim);min-height:36px}
 .chk input{width:20px;height:20px;accent-color:var(--hi)}
 .list{display:flex;flex-direction:column;gap:4px;max-height:56vh;overflow:auto}
+.rbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin:4px 0}
+.rbox select{min-height:36px;font-size:14px}
 .row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px;border-radius:12px}
 .row:hover{background:#241c19}
 .row .im{width:44px;height:44px;border-radius:8px;background:#2a211d center/cover;display:grid;place-items:center;font-weight:700;color:var(--dim)}
@@ -210,6 +212,8 @@ main{display:grid;gap:16px;padding:0 16px 24px;max-width:1400px;margin:0 auto}
   <div id="psearch">
     <form class="sform" id="sf"><input type="search" id="q" placeholder="Song oder Künstler" autocomplete="off"><button class="btn pri">Suchen</button></form>
     <label class="chk"><input type="checkbox" id="konly"> Nur Karaoke-Versionen (ohne Gesang) suchen</label>
+    <div class="rbox"><button class="btn sm pri" id="rnow">Zufallssong hinzufügen</button><select id="rmix" aria-label="Auswahl der Zufallssongs"><option value="alle">Alle Hits</option><option value="de">Nur deutsche</option><option value="int">Nur internationale</option></select></div>
+    <label class="chk"><input type="checkbox" id="rauto"> Ist die Warteschlange leer, automatisch einen Zufallssong nehmen</label>
     <div class="list" id="results"><div class="empty">Suche nach einem Song. „+“ setzt ihn in die Warteschlange, „Singen“ startet ihn sofort.</div></div>
   </div>
   <div id="pqueue" hidden>
@@ -507,13 +511,13 @@ function showInter(ended){
     $('ilab').textContent=(n.singers||[]).length>1?'Als Nächstes zusammen am Mikro':'Als Nächstes am Mikro';
     $('isong').textContent=n.track.name;$('iart').textContent=n.track.artists.join(', ');
     $('icov').style.backgroundImage=n.track.img?`url("${encodeURI(n.track.img)}")`:'none';
-    $('isongbox').hidden=false;$('igo').hidden=false;$('ireroll').hidden=!(D.on&&D.guests.length);
+    $('irand').hidden=true;$('isongbox').hidden=false;$('igo').hidden=false;$('ireroll').hidden=!(D.on&&D.guests.length);
     $('iafter').textContent=after?'Danach: '+(after.singer?after.singer+' mit ':'')+'„'+after.track.name+'“':'';
   }else{
     $('ilab').textContent='Die Warteschlange ist leer';
     $('iwho').textContent='Wer singt als Nächstes?';
-    $('isongbox').hidden=true;$('igo').hidden=true;$('ireroll').hidden=true;$('iwho').style.fontSize='';
-    $('iafter').textContent='Such dir rechts einen Song aus und tippe auf „+“.';
+    $('irand').hidden=false;$('isongbox').hidden=true;$('igo').hidden=true;$('ireroll').hidden=true;$('iwho').style.fontSize='';
+    $('iafter').textContent='Such dir einen Song aus – oder lass den Zufall entscheiden.';
   }
   $('inter').hidden=false;
   const auto=n&&S.autoNext;$('istop').hidden=!auto;$('icbar').hidden=!auto;
@@ -534,7 +538,44 @@ async function pausePlayback(){
   if(!S.tok)return;
   try{await api('/me/player/pause'+(S.device?'?device_id='+encodeURIComponent(S.device):''),{method:'PUT'});S.prog={...S.prog,ms:est(),at:performance.now(),playing:false};updatePP()}catch{}
 }
-function songEnded(){const e=S.cur;S.cur=null;renderQueue();celebrate(e,()=>showInter(e))}
+const HITS=[["Bohemian Rhapsody", "Queen", "int"], ["Don't Stop Me Now", "Queen", "int"], ["I Will Survive", "Gloria Gaynor", "int"], ["Dancing Queen", "ABBA", "int"], ["Mamma Mia", "ABBA", "int"], ["Livin' on a Prayer", "Bon Jovi", "int"], ["It's My Life", "Bon Jovi", "int"], ["Sweet Caroline", "Neil Diamond", "int"], ["Don't Stop Believin'", "Journey", "int"], ["Wonderwall", "Oasis", "int"], ["I Want It That Way", "Backstreet Boys", "int"], ["Wannabe", "Spice Girls", "int"], ["Total Eclipse of the Heart", "Bonnie Tyler", "int"], ["Girls Just Want to Have Fun", "Cyndi Lauper", "int"], ["Like a Prayer", "Madonna", "int"], ["Shallow", "Lady Gaga", "int"], ["Bad Romance", "Lady Gaga", "int"], ["Mr. Brightside", "The Killers", "int"], ["Africa", "Toto", "int"], ["Take On Me", "a-ha", "int"], ["Summer Of '69", "Bryan Adams", "int"], ["I Wanna Dance with Somebody", "Whitney Houston", "int"], ["Respect", "Aretha Franklin", "int"], ["Hey Jude", "The Beatles", "int"], ["Let It Be", "The Beatles", "int"], ["Uptown Funk", "Mark Ronson", "int"], ["Shake It Off", "Taylor Swift", "int"], ["Rolling in the Deep", "Adele", "int"], ["Someone Like You", "Adele", "int"], ["Billie Jean", "Michael Jackson", "int"], ["...Baby One More Time", "Britney Spears", "int"], ["Toxic", "Britney Spears", "int"], ["Valerie", "Amy Winehouse", "int"], ["Rehab", "Amy Winehouse", "int"], ["Sweet Child O' Mine", "Guns N' Roses", "int"], ["Highway to Hell", "AC/DC", "int"], ["Killing Me Softly With His Song", "Fugees", "int"], ["I'm Gonna Be (500 Miles)", "The Proclaimers", "int"], ["Footloose", "Kenny Loggins", "int"], ["Summer Nights", "John Travolta", "int"], ["(I've Had) The Time of My Life", "Bill Medley", "int"], ["Islands in the Stream", "Dolly Parton", "int"], ["Don't Go Breaking My Heart", "Elton John", "int"], ["I'm Still Standing", "Elton John", "int"], ["Hips Don't Lie", "Shakira", "int"], ["Happy", "Pharrell Williams", "int"], ["Shut Up and Dance", "WALK THE MOON", "int"], ["Zombie", "The Cranberries", "int"], ["Wake Me Up Before You Go-Go", "Wham!", "int"], ["Last Christmas", "Wham!", "int"], ["All I Want for Christmas Is You", "Mariah Carey", "int"], ["Y.M.C.A.", "Village People", "int"], ["Eye of the Tiger", "Survivor", "int"], ["Barbie Girl", "Aqua", "int"], ["Believe", "Cher", "int"], ["Flowers", "Miley Cyrus", "int"], ["Perfect", "Ed Sheeran", "int"], ["Ring of Fire", "Johnny Cash", "int"], ["Take Me Home, Country Roads", "John Denver", "int"], ["Purple Rain", "Prince", "int"], ["My Heart Will Go On", "Céline Dion", "int"], ["Dancing in the Dark", "Bruce Springsteen", "int"], ["Atemlos durch die Nacht", "Helene Fischer", "de"], ["99 Luftballons", "Nena", "de"], ["Major Tom (Völlig losgelöst)", "Peter Schilling", "de"], ["Skandal im Sperrbezirk", "Spider Murphy Gang", "de"], ["Ein Stern (... der deinen Namen trägt)", "DJ Ötzi", "de"], ["Verdammt, ich lieb' dich", "Matthias Reim", "de"], ["Westerland", "Die Ärzte", "de"], ["Junge", "Die Ärzte", "de"], ["Schrei nach Liebe", "Die Ärzte", "de"], ["Männer", "Herbert Grönemeyer", "de"], ["Mensch", "Herbert Grönemeyer", "de"], ["Über sieben Brücken musst du gehn", "Peter Maffay", "de"], ["Ich war noch niemals in New York", "Udo Jürgens", "de"], ["Griechischer Wein", "Udo Jürgens", "de"], ["Aber bitte mit Sahne", "Udo Jürgens", "de"], ["Er gehört zu mir", "Marianne Rosenberg", "de"], ["Tage wie diese", "Die Toten Hosen", "de"], ["Ein Kompliment", "Sportfreunde Stiller", "de"], ["Auf uns", "Andreas Bourani", "de"], ["Haus am See", "Peter Fox", "de"], ["Hulapalu", "Andreas Gabalier", "de"], ["Cordula Grün", "Die Draufgänger", "de"], ["Dieser Weg", "Xavier Naidoo", "de"], ["Wahnsinn", "Wolfgang Petry", "de"], ["Rock Me Amadeus", "Falco", "de"], ["Der Kommissar", "Falco", "de"], ["Jein", "Fettes Brot", "de"], ["Lieblingsmensch", "Namika", "de"], ["1000 und 1 Nacht (Zoom!)", "Klaus Lage", "de"], ["Moskau", "Dschinghis Khan", "de"], ["Marmor, Stein und Eisen bricht", "Drafi Deutscher", "de"], ["Theo, wir fahr'n nach Lodz", "Vicky Leandros", "de"], ["Freiheit", "Marius Müller-Westernhagen", "de"], ["Alles nur geklaut", "Die Prinzen", "de"], ["Küssen verboten", "Die Prinzen", "de"], ["Komet", "Udo Lindenberg", "de"], ["Roller", "Apache 207", "de"], ["Musik sein", "Wincent Weiss", "de"], ["Applaus, Applaus", "Sportfreunde Stiller", "de"], ["Nur ein Wort", "Wir sind Helden", "de"], ["Durch den Monsun", "Tokio Hotel", "de"], ["Geboren um zu leben", "Unheilig", "de"], ["Ohne dich (schlaf ich heut Nacht nicht ein)", "Münchener Freiheit", "de"], ["Mendocino", "Michael Holm", "de"], ["Ein bisschen Frieden", "Nicole", "de"], ["Joana", "Roland Kaiser", "de"], ["Santa Maria", "Roland Kaiser", "de"], ["Das rote Pferd", "Markus Becker", "de"], ["Ab in den Süden", "Buddy", "de"], ["Bettina, zieh dir bitte etwas an", "Fettes Brot", "de"], ["Sternenhimmel", "Hubert Kah", "de"], ["Zu spät", "Die Ärzte", "de"]];
+const R={auto:store.get('rauto',false),mix:store.get('rmix','alle'),played:store.get('rplayed',[]),busy:false};
+async function findHit(h){
+  const tries=S.karaokeOnly?[h[0]+' '+h[1]+' karaoke',h[0]+' karaoke']:['track:'+h[0]+' artist:'+h[1],h[0]+' '+h[1]];
+  for(const q of tries){
+    const j=await api('/search?'+new URLSearchParams({q,type:'track',limit:5}));
+    const it=(j?.tracks?.items||[]).filter(Boolean);
+    const good=it.find(t=>norm(t.name).includes(norm(h[0]).split(' ')[0]))||it[0];
+    if(good)return slim(good);
+  }
+  return null;
+}
+async function randomSong(){
+  if(S.demo)return DEMO_TRACK;
+  const pool=HITS.filter(h=>R.mix==='alle'||h[2]===R.mix);
+  let fresh=pool.filter(h=>!R.played.includes(h[0]));
+  if(!fresh.length){R.played=R.played.filter(t=>!pool.some(h=>h[0]===t));fresh=pool.slice()}
+  for(let n=0;n<4&&fresh.length;n++){
+    const h=pick(fresh);fresh=fresh.filter(x=>x!==h);
+    try{const t=await findHit(h);if(t){R.played.push(h[0]);store.set('rplayed',R.played);return t}}
+    catch(e){if(e.status===429||e.message==='Nicht verbunden')break}
+  }
+  return null;
+}
+async function addRandom(){
+  if(R.busy)return null;R.busy=true;$('rnow').disabled=true;$('irand').disabled=true;
+  try{
+    if(!S.demo&&!S.tok){openSetup();return null}
+    const t=await randomSong();
+    if(!t){toast('Gerade konnte kein Zufallssong gefunden werden. Versuch es gleich noch mal.');return null}
+    enqueue(t);return t;
+  }finally{R.busy=false;$('rnow').disabled=false;$('irand').disabled=false}
+}
+function songEnded(){
+  const e=S.cur;S.cur=null;renderQueue();
+  const ready=!S.queue.length&&R.auto?addRandom():null;
+  celebrate(e,async()=>{if(ready)await ready;showInter(e)});
+}
 
 /* ---------- Party-Animationen ---------- */
 const P={on:store.get('pon',true),snd:store.get('psnd',true),speak:store.get('pspeak',true),mode:store.get('pmode','gemischt'),gifs:store.get('pgifs',''),run:null,done:null,timer:null};
@@ -544,7 +585,32 @@ const TEASE_N=['{n}, die Nachbarn haben gerade die Polizei gerufen.','Danke, {n}
 const TEASE_0=['Applaus! Vor allem, weil es vorbei ist.','Das Mikro hat um eine Pause gebeten.','Der Originalsänger hat angerufen. Er will seinen Song zurück.','Ohrenstöpsel gibt es übrigens im Bad.','Das war … mutig.','Gänsehaut! Leider die schlechte Sorte.','Spotify hat gerade gefragt, ob alles okay ist.','Das Lied hat sich offiziell beschwert.','Die Rauchmelder haben kurz überlegt, ob sie anspringen.','Gut, dass die Fenster zu sind.','Das Mikro braucht jetzt eine Therapie.','Das war so falsch, das war schon wieder richtig. Fast.','Die Pflanzen lassen die Blätter hängen.','Applaus! Und für unsere Ohren, die das überlebt haben.','Nächstes Mal vielleicht mit Playback?','Der Weihnachtsbaum hat zwei Kugeln verloren.'];
 const GROUP_N=['Bravo, {n}!','Was für ein Team: {n}!','Standing Ovations für {n}!','{n} – die neue Lieblingsband!','Zugabe für {n}!','Gänsehaut pur, {n}!'];
 const GROUP_T=['{n}, ihr wart … mutig.','{n}: Zusammen falsch ist auch irgendwie harmonisch.','{n}, nächstes Mal sprecht ihr euch vorher ab, ja?','{n} haben jeden Ton getroffen. Nur nie denselben.','{n}, die Nachbarn fragen, wie viele Katzen hier wohnen.','{n}, das war kein Duett, das war ein Wettkampf.','{n}, die Familie hat abgestimmt: Ihr dürft bleiben. Knapp.','{n}, wer von euch hatte eigentlich die Melodie?','Das Mikro will nicht mehr geteilt werden, {n}.','{n}, ihr habt euch die Melodie fair geteilt: Jeder hatte keine.','{n}, das war mehrstimmig. Leider unabsichtlich.','{n}, ihr wart ganz nah beieinander. Nur nicht bei den Tönen.','Gemeinsam ist man stark, {n}. Gemeinsam schief aber auch.','{n}, wer hat eigentlich angefangen? Und wer hat aufgehört?','{n}, ihr seid die Band, die keiner gebucht hat.','{n}, das war ein Kanon. Nur dass keiner Bescheid wusste.','{n}, euer Timing war synchron. Mit verschiedenen Liedern.','{n}, Teamwork makes the dream work. Heute nicht.','{n}, die Familie überlegt, euch zu trennen. Musikalisch.','{n}, so viel Harmonie hatten wir seit dem letzten Familienstreit nicht.','{n}, ihr habt euch gegenseitig übertönt. Respekt, das hat keiner geschafft.','Die Nachbarn haben gezählt, {n}: Ihr wart zu fünft. Gefühlt.','{n}, nächstes Mal singt jeder in einem anderen Raum.','{n}, zusammen habt ihr fast einen richtigen Ton geschafft.','{n}, ihr seid offiziell die schrägste Band des Abends.','{n}, so klingt es also, wenn Familie zusammenhält. Schief.','{n}, die Geschwisterliebe hat das gerade nur knapp überlebt.','{n}, das kommt in die Familien-WhatsApp-Gruppe. Mit Ton.','{n}, ihr seid der Grund, warum diese Familie nie eine Band gegründet hat.','{n}, jetzt wissen wir, wer von euch die Gene fürs Singen nicht geerbt hat: alle.'];
-function spruch(n,pl){
+const FAM={"single": {"gabi": {"t": ["{me}, jetzt wissen wir, von wem Manuel und Chiara das haben.", "{me}, als Mama darf man das. Als Sängerin eher nicht.", "{me}, früher gab es Schlaflieder. Jetzt wissen wir, warum keiner geschlafen hat.", "{me}, Manuel und Chiara überlegen gerade, ob sie adoptiert sind.", "{me}, Jochen hat dich trotzdem geheiratet. Respekt an Jochen.", "{me}, Jenny überlegt, ob sie das vor der Hochzeit hätte wissen müssen."], "n": ["{me}, die Mama rockt die Bühne!", "{me}, so singt eine echte Familienchefin!", "{me}, Jochen ist gerade schon wieder verliebt."]}, "jochen": {"t": ["{me}, jetzt ist klar, von wem Manuel die Stimme hat. Leider.", "{me}, typisch Papa: laut, überzeugt und knapp daneben.", "{me}, der Papa-Bonus gilt beim Grillen. Nicht beim Singen.", "{me}, Gabi sagt, sie hat dich nicht wegen deiner Stimme geheiratet.", "{me}, deine Kinder haben beschlossen: Im Altersheim gibt es für dich kein Karaoke.", "{me}, Jenny weiß jetzt, wie Manuel in 30 Jahren klingt. Sie hält sich tapfer."], "n": ["{me}, der Papa kann’s noch!", "{me}, Gabi strahlt – das war für sie, oder?", "{me}, so klingt Erfahrung!"]}, "manuel": {"t": ["{me}, Jenny hat Ja gesagt. Zum Glück vor diesem Auftritt.", "{me}, Jenny prüft gerade, ob das im Ehevertrag ausgeschlossen war.", "{me}, Chiara hat Beweisvideos für die nächsten 20 Jahre.", "{me}, Gabi und Jochen fragen sich, was in der Erziehung schiefging.", "{me}, Jochens Erbe: die Stimme. Herzlichen Glückwunsch.", "{me}, Jenny hat sich gerade ganz unauffällig die Ohren zugehalten."], "n": ["{me}, Jenny ist schon wieder verliebt!", "{me}, der Sohnemann liefert ab!", "{me}, Gabi und Jochen sind mächtig stolz!"]}, "jenny": {"t": ["{me}, du hast in diese Familie eingeheiratet. Jetzt weißt du, warum hier keiner singt.", "{me}, du passt perfekt in die Familie: genauso schief wie alle anderen.", "{me}, Manuel liebt dich. Auch nach diesem Song. Hoffentlich.", "{me}, Gabi und Jochen haben beraten: Du darfst trotzdem Schwiegertochter bleiben.", "{me}, Manuel hat gerade heimlich die Ohrstöpsel rausgeholt.", "{me}, in guten wie in schiefen Zeiten – Manuel hat’s versprochen."], "n": ["{me}, Manuel kann den Blick nicht von dir lassen!", "{me}, die beste Schwiegertochter am Mikro!", "{me}, Gabi und Jochen haben alles richtig gemacht: Sie haben dich dazubekommen!"]}, "chiara": {"t": ["{me}, du hast diese App gebaut. Und dann das hier.", "{me}, als Organisatorin darfst du das. Als Sängerin müssen wir reden.", "{me}, Gabi und Jochen sagen, du warst immer ihr Lieblingskind. Bis eben.", "{me}, Manuel lacht. Aber er muss auch noch singen.", "{me}, Manuel hat ab heute einen neuen Spitznamen für dich.", "{me}, die App hat gerade überlegt, sich selbst zu löschen."], "n": ["{me}, Bühne frei für die Erfinderin dieser App!", "{me}, so klingt eine Schwester, die alles im Griff hat!", "{me}, Gabi und Jochen sind mächtig stolz!"]}}, "pairs": [{"who": ["jenny", "manuel"], "t": ["{n}, das Ehegelübde galt in guten wie in schiefen Zeiten.", "{n}, das war kein Duett, das war Paartherapie.", "{n}, gut, dass ihr schon verheiratet seid. Nach dem Auftritt wär’s knapp geworden.", "{n}, ihr seid euch wirklich in allem einig. Auch beim Danebenliegen.", "{n}, und das war der Hochzeitstanz? Nein? Gut."], "n": ["{n}, das Traumpaar des Abends!", "{n}, so klingt Liebe!"]}, {"who": ["gabi", "jochen"], "t": ["{n}, so klang es also bei euch zu Hause. Jetzt verstehen Manuel und Chiara einiges.", "{n}, so viele Ehejahre und immer noch nicht im selben Takt.", "{n}, eure Kinder sind stolz. Und ein bisschen besorgt.", "{n}, jetzt weiß jeder, woher Manuel und Chiara ihr Talent haben. Beziehungsweise nicht haben."], "n": ["{n}, die Eltern zeigen, wie’s geht!", "{n}, das Original-Traumpaar!"]}, {"who": ["chiara", "manuel"], "t": ["{n}, Geschwister-Duett: wie früher, nur ohne Ausreden.", "{n}, ihr streitet euch sonst um alles. Heute auch um die Töne.", "{n}, jetzt ist bewiesen: Die Gene kommen von Gabi und Jochen. Leider von beiden.", "{n}, Gabi und Jochen überlegen, wo sie falsch abgebogen sind."], "n": ["{n}, Geschwisterpower!", "{n}, Gabi und Jochen haben alles richtig gemacht!"]}, {"who": ["chiara", "jenny"], "t": ["{n}, Schwägerinnen-Power! Laut war es jedenfalls.", "{n}, Manuel weiß jetzt, wovor er sich hüten muss."], "n": ["{n}, die Schwägerinnen-Band ist gegründet!"]}], "parentKid": {"t": ["{n}: Der Apfel fällt nicht weit vom Stamm. Auch nicht beim Danebensingen.", "{n}: Jetzt weiß jeder, woher das kommt.", "{n}: Generationen-Duett. Beide Generationen schief."], "n": ["{n}: Wie die Eltern, so die Kinder – großartig!"]}, "inlaw": {"t": ["{n}: Schwiegerfamilie im Gleichklang. Fast.", "{n}: Das Schwiegerfamilien-Duett hat alle überlebt. Gerade so."], "n": ["{n}: Die Schwiegerfamilie hält zusammen!"]}, "trio": {"t": ["{n}: Familienchor in Aufstellung. Die Nachbarn in Deckung.", "{n}: Gabi und Jochen haben angefangen, die Kinder haben weitergemacht. So ist das mit Familie.", "{n}: So klingt Familie. Leider."], "n": ["{n}: Familienchor deluxe!"]}};
+const ALIAS={mama:'gabi',papa:'jochen'};
+const key=n=>{const k=String(n||'').trim().toLowerCase();return ALIAS[k]||k};
+function famLines(singers){
+  const ks=(singers||[]).map(key),out={t:[],n:[]},add=(o,me)=>{for(const m of ['t','n'])for(const l of o[m]||[])out[m].push(l.split('{me}').join(me||''))};
+  if(ks.length===1){const o=FAM.single[ks[0]];if(o)add(o,singers[0])}
+  else if(ks.length===2){
+    const srt=ks.slice().sort().join('|');const pr=FAM.pairs.find(p=>p.who.slice().sort().join('|')===srt);
+    if(pr)add(pr);
+    else{
+      const par=['gabi','jochen'],kid=['manuel','chiara'];
+      if(ks.some(k=>par.includes(k))&&ks.some(k=>kid.includes(k)))add(FAM.parentKid);
+      else if(ks.includes('jenny')&&ks.some(k=>par.includes(k)))add(FAM.inlaw);
+    }
+  }else if(ks.length>=3){
+    const known=ks.filter(k=>FAM.single[k]).length;
+    if(known>=3)add(FAM.trio);
+    const p=FAM.pairs.find(p=>p.who.every(w=>ks.includes(w)));
+    if(p&&p.who[0]==='jenny')out.t.push('{n}: Das Ehepaar hat Verstärkung bekommen. Leider.');
+  }
+  return out;
+}
+function spruch(n,pl,singers){
+  const fam=famLines(singers);
+  const fpool=P.mode==='nett'?fam.n:P.mode==='frech'?fam.t:fam.t.concat(fam.n);
+  if(fpool.length&&Math.random()<.55)return pick(fpool).split('{n}').join(n);
   const nice=pl?GROUP_N:n?MSG_N:MSG_0,mean=pl?GROUP_T:n?TEASE_N:TEASE_0;
   const pool=P.mode==='nett'?nice:P.mode==='frech'?mean:(Math.random()<.55?mean:nice);
   return pick(pool).split('{n}').join(n);
@@ -586,7 +652,7 @@ function applause(dur){
 function celebrate(ended,then){
   if(!P.on){then();return}
   const sg=ended?.singer||'';
-  const line=spruch(sg,(ended?.singers||[]).length>1);$('pmsg').textContent=line;
+  const line=spruch(sg,(ended?.singers||[]).length>1,ended?.singers||(sg?[sg]:[]));$('pmsg').textContent=line;
   $('pmsg').style.fontSize=line.length>34?'clamp(28px,5vw,72px)':'';
   const gifs=gifList(),img=$('pgif'),vid=$('pvid'),media=gifs.length?pick(gifs):'';
   const isVid=/\.(mp4|webm|mov)([?#]|$)/i.test(media);
@@ -929,6 +995,10 @@ $('pp').onclick=togglePlay;
 $('back').onclick=()=>seekTo(est()-10000);
 $('nextb').onclick=nextPressed;
 $('igo').onclick=()=>{hideInter();playNext()};
+$('rnow').onclick=()=>addRandom();
+$('irand').onclick=async()=>{if(await addRandom())showInter()};
+$('rmix').value=R.mix;$('rmix').onchange=e=>{R.mix=e.target.value;store.set('rmix',R.mix)};
+$('rauto').checked=R.auto;$('rauto').onchange=e=>{R.auto=e.target.checked;store.set('rauto',R.auto)};
 $('ireroll').onclick=()=>{reroll(0);showInter()};
 $('drawon').checked=D.on;setDrawUI();renderGuests();
 $('drawon').onchange=e=>{D.on=e.target.checked;store.set('drawon',D.on);setDrawUI()};
